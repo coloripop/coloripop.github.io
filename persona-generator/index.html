@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generador de personas accesibles</title>
+<meta name="description" content="Crea personas accesibles con la plantilla del Accessibility Toolkit, sube una imagen y copia la ficha como SVG para pegarla en Figma.">
+<meta name="theme-color" content="#19213D">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://coloripop.github.io/persona-generator/">
+<meta property="og:title" content="Generador de personas accesibles">
+<meta property="og:description" content="Completa la ficha, sube una imagen y cópiala como SVG para Figma. En español e inglés.">
+<meta property="og:image" content="https://coloripop.github.io/persona-generator/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Generador de personas accesibles: una ficha de persona con barra lateral azul oscuro y campos de experiencia y contexto tecnológico.">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Generador de personas accesibles">
+<meta name="twitter:description" content="Completa la ficha, sube una imagen y cópiala como SVG para Figma.">
+<meta name="twitter:image" content="https://coloripop.github.io/persona-generator/og-image.png">
+<meta name="twitter:image:alt" content="Generador de personas accesibles: una ficha de persona con barra lateral azul oscuro y campos de experiencia y contexto tecnológico.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F8FAFF; --surface:#FFFFFF; --text:#19213D; --muted:#4A5370; --line:#E1E4ED; --field:#FFFFFF;
+  --ink:#1468D6; --accent:#1A6EE0; --sky:#E3EFFF; --btn:#19213D; --btn-text:#FFFFFF; --ok:#0F7A4D;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0F1426; --surface:#19213D; --text:#EEF1F8; --muted:#B4BBD0; --line:#38446B; --field:#141B33;
+    --ink:#8DBBFF; --accent:#5AA6FF; --sky:#22305A; --btn:#5AA6FF; --btn-text:#0F1426; --ok:#6FD6A6;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1426; --surface:#19213D; --text:#EEF1F8; --muted:#B4BBD0; --line:#38446B; --field:#141B33;
+  --ink:#8DBBFF; --accent:#5AA6FF; --sky:#22305A; --btn:#5AA6FF; --btn-text:#0F1426; --ok:#6FD6A6;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:1360px;margin:0 auto;padding:40px 24px 64px}
+header{margin-bottom:28px}
+.kicker{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink)}
+h1{margin:0;font-size:clamp(32px,4.5vw,52px);line-height:1.05;letter-spacing:-0.02em;font-weight:700}
+.lead{margin:14px 0 0;max-width:68ch;color:var(--muted);font-size:18px}
+.layout{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
+form{display:flex;flex-direction:column;gap:40px}
+#sections{display:flex;flex-direction:column;gap:40px}
+fieldset{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:20px 20px 8px;margin:0}
+legend{font-size:18px;font-weight:700;padding:0 8px;margin-left:-8px}
+.fd{margin:0 0 16px}
+label,.lbl{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
+.help{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input[type=text],textarea,select{width:100%;font:inherit;font-size:15px;color:var(--text);background:var(--field);border:1px solid var(--muted);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:88px;line-height:1.45}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.tag{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--sky);color:var(--ink);vertical-align:1px}
+.file{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.thumb{width:64px;height:64px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink);overflow:hidden;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.btn.primary{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
+.btn:hover{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{font:inherit;font-size:14px;font-weight:500;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--field);color:var(--text)}
+.chip[aria-pressed="true"]{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
+.preview{position:sticky;top:calc(20px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:14px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status{font-size:14px;font-weight:600;color:var(--ok);min-height:20px;margin:0}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;overflow:auto}
+.stage svg{display:block;width:100%;height:auto}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+#code{margin-top:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;min-height:140px}
+.note{font-size:14px;color:var(--muted);margin:0}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer p{margin:0 0 6px;max-width:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.preview{position:static;order:-1}}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.brand{font-size:14px;font-weight:600;color:var(--ink);margin:0}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--text);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px;min-width:44px}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btn-text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <p class="brand" data-t="brand"></p>
+  <div class="ctrls">
+    <div class="seg" role="group" id="langG">
+      <button type="button" id="lang-es" lang="es">ES</button>
+      <button type="button" id="lang-en" lang="en">EN</button>
+    </div>
+    <button type="button" class="btn" id="bTheme"></button>
+  </div>
+</div>
+<header>
+  <h1 data-t="h1"></h1>
+  <p class="lead" data-t="lead"></p>
+</header>
+
+<div class="layout">
+<form id="form" novalidate>
+  <div class="bar">
+    <button type="button" class="btn" id="bEj" data-t="ex"></button>
+    <button type="button" class="btn" id="bClear" data-t="clear"></button>
+  </div>
+  <div id="sections"></div>
+  <fieldset>
+    <legend data-t="optT"></legend>
+    <p class="help" style="margin:0 0 10px" data-t="optH"></p>
+    <div class="chips" id="optChips" role="group"></div>
+    <div id="optFields"></div>
+  </fieldset>
+</form>
+
+<section class="preview" id="prevSec">
+  <div class="bar">
+    <button type="button" class="btn primary" id="bCopy" data-t="copy"></button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+  <div class="stage" id="stage" aria-hidden="true"></div>
+  <details>
+    <summary data-t="code"></summary>
+    <p class="note" style="margin-top:8px" data-t="codeH"></p>
+    <label class="sr" for="code" data-t="codeL"></label>
+    <textarea id="code" readonly></textarea>
+  </details>
+  <p class="note" data-t="saved"></p>
+</section>
+</div>
+
+<footer>
+  <p data-t="f1"></p>
+  <p data-t="f2"></p>
+</footer>
+</div>
+
+<script>
+var T={
+es:{brand:'Basado en la plantilla del Accessibility Toolkit',h1:'Generador de personas accesibles',lead:'Completa los campos, sube una imagen y copia la ficha como SVG. En Figma, pégala con Cmd o Ctrl + V: queda como capas con texto editable.',ex:'Cargar ejemplo: Pedro',clear:'Limpiar datos de la ficha',optT:'Campos opcionales',optH:'Actívalos si tu investigación los necesita. Aparecen al final de la columna derecha.',copy:'Copiar SVG para Figma',code:'Ver el código SVG',codeH:'Si el botón no copia en tu navegador, selecciona todo el texto y cópialo a mano.',codeL:'Código SVG de la ficha',saved:'La ficha se guarda en este navegador mientras trabajas. Nadie más la ve.',f1:'Estructura de campos basada en la plantilla de persona del Accessibility Toolkit de Academy 2Brains (páginas 9 y 10).',f2:'La marca A11y indica los campos propios de una persona accesible. Pedro es una persona ficticia.',langG:'Idioma',prev:'Vista previa y exportación',optG:'Campos opcionales',toDark:'Modo oscuro',toLight:'Modo claro',fotoL:'Foto o ilustración',fotoH:'Usa una imagen con permiso o una ilustración. Se recorta en círculo y queda solo en tu navegador.',upload:'Subir imagen',noFoto:'Quitar imagen',sinTipo:'Sin indicar',
+ s_ok:'SVG copiado. Pégalo en Figma con Cmd o Ctrl + V.',s_fail:'No se pudo copiar automáticamente. El código está seleccionado: cópialo con Cmd o Ctrl + C.',s_img:'Imagen cargada.',s_imgE:'No se pudo leer la imagen. Prueba con un archivo JPG o PNG.',s_noimg:'Imagen quitada.',s_ex:'Ejemplo de Pedro cargado.',s_clear:'Datos de la ficha limpiados.',
+ sv_name:'Nombre Apellido',sv_perfil:'Perfil',sv_slogan:'Slogan o frase',sv_extra:'Datos adicionales',sv_title:'Persona'},
+en:{brand:'Based on the Accessibility Toolkit template',h1:'Accessible persona generator',lead:'Fill in the fields, upload an image and copy the card as SVG. In Figma, paste it with Cmd or Ctrl + V: it becomes layers with editable text.',ex:'Load example: Pedro',clear:'Clear card data',optT:'Optional fields',optH:'Turn them on if your research needs them. They appear at the end of the right column.',copy:'Copy SVG for Figma',code:'View SVG code',codeH:'If the button doesn’t copy in your browser, select all the text and copy it manually.',codeL:'Card SVG code',saved:'The card is saved in this browser while you work. No one else can see it.',f1:'Field structure based on the persona template from the Academy 2Brains Accessibility Toolkit (pages 9 and 10).',f2:'The A11y tag marks the fields specific to an accessible persona. Pedro is a fictional persona.',langG:'Language',prev:'Preview and export',optG:'Optional fields',toDark:'Dark mode',toLight:'Light mode',fotoL:'Photo or illustration',fotoH:'Use an image you have permission to use, or an illustration. It’s cropped to a circle and stays in your browser.',upload:'Upload image',noFoto:'Remove image',sinTipo:'Not specified',
+ s_ok:'SVG copied. Paste it into Figma with Cmd or Ctrl + V.',s_fail:'Couldn’t copy automatically. The code is selected: copy it with Cmd or Ctrl + C.',s_img:'Image loaded.',s_imgE:'Couldn’t read the image. Try a JPG or PNG file.',s_noimg:'Image removed.',s_ex:'Pedro example loaded.',s_clear:'Card data cleared.',
+ sv_name:'First Last',sv_perfil:'Profile',sv_slogan:'Slogan or quote',sv_extra:'Additional details',sv_title:'Persona'}
+};
+var TIPOS=[['visual','Visual','Visual'],['motora','Motora','Motor'],['auditiva','Auditiva','Hearing'],['cognitiva','Cognitiva','Cognitive'],['psiquica','Psíquica','Psychosocial'],['multiple','Múltiple','Multiple'],['visceral','Visceral','Visceral'],['otra','Otra','Other']];
+/* id, tipo, max, a11y, lista, etiqueta{es,en}, ayuda{es,en} */
+var SECS=[
+['perfil',{es:'Perfil',en:'Profile'},[
+ ['nombre','text',40,0,0,{es:'Nombre y apellido',en:'First and last name'},{es:'Ficticio. Evita nombres de colegas o celebridades.',en:'Fictional. Avoid names of colleagues or celebrities.'}],
+ ['perfil','text',70,0,0,{es:'Perfil',en:'Profile'},{es:'El nombre arquetípico de la persona.',en:'The archetype name given to the persona.'}],
+ ['edad','text',20,0,0,{es:'Edad',en:'Age'},{es:'Edad promedio del segmento.',en:'Average age of the segment.'}],
+ ['prof','text',40,0,0,{es:'Profesión, oficio u otro',en:'Profession or occupation'},{es:'',en:''}],
+ ['res','text',40,0,0,{es:'Residencia',en:'Location'},{es:'Ciudad, estado o región.',en:'City, state or region.'}],
+ ['tipo','select',0,1,0,{es:'Tipo de discapacidad',en:'Type of disability'},{es:'',en:''}],
+ ['grado','text',90,1,0,{es:'Grado o situación',en:'Degree or situation'},{es:'Permanente, temporal o situacional. Por ejemplo: nivel de dislexia o trabajar con mucho ruido.',en:'Permanent, temporary or situational. For example: level of dyslexia or working in a noisy place.'}]]],
+['exp',{es:'Experiencia',en:'Experience'},[
+ ['slogan','text',90,0,0,{es:'Slogan o frase',en:'Slogan or quote'},{es:'Su personalidad e intereses en una frase.',en:'Their personality and interests in one sentence.'}],
+ ['hist','area',400,0,0,{es:'Historia',en:'Background'},{es:'Contexto e hitos que afectan cómo entiende el mundo. Máximo 400 caracteres.',en:'Context and milestones that shape how they see the world. Up to 400 characters.'}],
+ ['dol','area',300,0,1,{es:'Dolores y frustraciones',en:'Pain points and frustrations'},{es:'Uno por línea, hasta 5.',en:'One per line, up to 5.'}],
+ ['metas','area',300,0,1,{es:'Metas y motivaciones',en:'Goals and motivations'},{es:'Una por línea, hasta 5.',en:'One per line, up to 5.'}],
+ ['tareas','area',300,0,1,{es:'Tareas',en:'Tasks'},{es:'Personales y laborales. Una por línea, hasta 5.',en:'Personal and work tasks. One per line, up to 5.'}]]],
+['tec',{es:'Contexto tecnológico',en:'Technology context'},[
+ ['disp','text',100,0,0,{es:'Dispositivos',en:'Devices'},{es:'',en:''}],
+ ['ta','text',140,1,0,{es:'Tecnología de apoyo',en:'Assistive technology'},{es:'Lector de pantalla, magnificador, teclado, etc.',en:'Screen reader, magnifier, keyboard, etc.'}],
+ ['cont','text',80,1,0,{es:'Preferencias de contacto',en:'Contact preferences'},{es:'Correo, llamada, WhatsApp, etc.',en:'Email, phone call, WhatsApp, etc.'}],
+ ['con','area',200,0,1,{es:'Conocimiento en',en:'Knowledge of'},{es:'Área y nivel. Uno por línea, hasta 4.',en:'Area and level. One per line, up to 4.'}],
+ ['fam','area',200,1,1,{es:'Familiaridad con',en:'Familiarity with'},{es:'Sistema operativo y tecnología de apoyo, con su nivel. Una por línea.',en:'Operating system and assistive technology, with level. One per line.'}]]]
+];
+var OPT=[['edu',{es:'Educación',en:'Education'},{es:'Básica, media, técnica, licenciatura, etc.',en:'Primary, secondary, technical, degree, etc.'}],['rol',{es:'Rol en el hogar',en:'Role at home'},{es:'Por ejemplo, jefe o jefa de hogar.',en:'For example, head of household.'}],['ubi',{es:'Ubicaciones online',en:'Where they go online'},{es:'Casa, oficina, transporte público, etc.',en:'Home, office, public transport, etc.'}],['inet',{es:'Uso de internet (horas)',en:'Internet use (hours)'},{es:'Horas diarias promedio.',en:'Average hours per day.'}],['inter',{es:'Cómo interactúa con el producto',en:'How they use the product'},{es:'Preguntas que espera resolver y por qué volvería.',en:'Questions they expect to answer and why they’d come back.'}],['cond',{es:'Consideraciones de conducta',en:'Behavioral considerations'},{es:'Necesidades y expectativas sobre el producto.',en:'Needs and expectations about the product.'}],['circ',{es:'Círculo de influencia',en:'Circle of influence'},{es:'Quiénes influyen en sus opiniones.',en:'Who influences their opinions.'}],['pc',{es:'Marca de computador',en:'Computer brand'},{es:'Marca y modelo.',en:'Brand and model.'}],['cel',{es:'Marca de celular',en:'Phone brand'},{es:'Marca y modelo.',en:'Brand and model.'}],['so',{es:'Sistema operativo',en:'Operating system'},{es:'Versión o si está actualizado.',en:'Version, or whether it’s up to date.'}],['conx',{es:'Tipo de conexión',en:'Connection type'},{es:'3G, wifi, etc., y su contexto.',en:'3G, Wi-Fi, etc., and its context.'}],['emp',{es:'Tamaño de la empresa',en:'Company size'},{es:'Independiente, pyme, transnacional.',en:'Freelance, SME, multinational.'}],['apps',{es:'Apps de comunicación',en:'Messaging apps'},{es:'Las que más usa.',en:'The ones they use most.'}],['gen',{es:'Género',en:'Gender'},{es:'Con opciones como «Otro» o «Prefiero no decirlo».',en:'With options such as “Other” or “Prefer not to say”.'}],['fav',{es:'Sitios o apps favoritos',en:'Favorite sites or apps'},{es:'Sus 5 más usados.',en:'Their top 5.'}]];
+var PEDRO={
+es:{nombre:'Pedro Rojas',perfil:'El profesional que resuelve todo desde el celular',edad:'38 años',prof:'Contador',res:'La Paz, Bolivia',tipo:'visual',grado:'Baja visión permanente tras un accidente ocular',slogan:'Cuando hago zoom, me pierdo en la página',hist:'Hace cinco años un accidente le redujo la visión. Desde entonces amplía todo en pantalla y aprendió a usar el magnificador.',dol:'Texto dentro de imágenes\nSitios que no se adaptan al zoom\nScroll en dos direcciones',metas:'Pagar sus cuentas sin ayuda\nLeer noticias solo\nTrabajar sin pedir apoyo',tareas:'Revisar correos\nPagar servicios\nConsultar su banco',disp:'Celular Android y laptop',ta:'Zoom del sistema, magnificador de pantalla y texto a voz',cont:'Mensajes de texto por WhatsApp',con:'Finanzas: alto\nBanca en línea: medio',fam:'Sistema operativo: alta\nTecnología de apoyo: media'},
+en:{nombre:'Pedro Rojas',perfil:'The professional who does everything on his phone',edad:'38 years old',prof:'Accountant',res:'La Paz, Bolivia',tipo:'visual',grado:'Permanent low vision after an eye injury',slogan:'When I zoom in, I get lost on the page',hist:'Five years ago an accident reduced his vision. Since then he enlarges everything on screen and has learned to use a magnifier.',dol:'Text inside images\nSites that don’t adapt to zoom\nScrolling in two directions',metas:'Pay his bills without help\nRead the news on his own\nWork without asking for support',tareas:'Check email\nPay utility bills\nCheck his bank account',disp:'Android phone and laptop',ta:'System zoom, screen magnifier and text-to-speech',cont:'Text messages on WhatsApp',con:'Finance: high\nOnline banking: medium',fam:'Operating system: high\nAssistive technology: medium'}};
+var FIELDS=[];SECS.forEach(function(s){s[2].forEach(function(f){FIELDS.push(f[0]);});});
+var lang='es',theme=null,state={foto:null};
+var $=function(id){return document.getElementById(id);};
+function t(k){return T[lang][k];}
+function x(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function val(id){var e=$(id);return e?e.value.trim():'';}
+function lines(v,max){return v.split('\n').map(function(s){return s.trim();}).filter(Boolean).slice(0,max);}
+function fld(id){var r;SECS.forEach(function(s){s[2].forEach(function(f){if(f[0]===id) r=f;});});return r;}
+
+/* Construcción del formulario */
+function buildForm(){
+  var h='';
+  SECS.forEach(function(s,si){
+    h+='<fieldset><legend id="lg-'+s[0]+'"></legend>';
+    if(si===0){h+='<div class="fd"><span class="lbl" id="fotoL"></span><span class="help" id="fotoH"></span><div class="file"><div class="thumb" id="thumb" aria-hidden="true">P</div><label class="btn" for="foto" style="margin:0" id="upL"></label><input type="file" id="foto" accept="image/*" aria-labelledby="fotoL" aria-describedby="fotoH"><button type="button" class="btn" id="bNoFoto"></button></div></div>';}
+    s[2].forEach(function(f){
+      var id=f[0],hid='h-'+id,ctl;
+      if(f[1]==='select'){ctl='<select id="'+id+'"></select>';}
+      else if(f[1]==='area'){ctl='<textarea id="'+id+'" maxlength="'+f[2]+'" aria-describedby="'+hid+'"></textarea>';}
+      else{ctl='<input type="text" id="'+id+'" maxlength="'+f[2]+'" aria-describedby="'+hid+'">';}
+      h+='<div class="fd"><label for="'+id+'"><span id="l-'+id+'"></span>'+(f[3]?'<span class="tag">A11y</span>':'')+'</label><span class="help" id="'+hid+'"></span>'+ctl+'</div>';
+    });
+    h+='</fieldset>';
+  });
+  $('sections').innerHTML=h;
+  OPT.forEach(function(o){
+    var c=document.createElement('button');c.type='button';c.className='chip';c.id='chip-'+o[0];c.setAttribute('aria-pressed','false');
+    c.addEventListener('click',function(){toggleOpt(o[0],c.getAttribute('aria-pressed')!=='true');});
+    $('optChips').appendChild(c);
+  });
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(function(e){e.textContent=t(e.getAttribute('data-t'));});
+  document.title=t('h1');
+  $('langG').setAttribute('aria-label',t('langG'));$('prevSec').setAttribute('aria-label',t('prev'));$('optChips').setAttribute('aria-label',t('optG'));
+  $('lang-es').setAttribute('aria-pressed',String(lang==='es'));$('lang-en').setAttribute('aria-pressed',String(lang==='en'));
+  $('lang-es').setAttribute('aria-label','Español');$('lang-en').setAttribute('aria-label','English');
+  SECS.forEach(function(s){$('lg-'+s[0]).textContent=s[1][lang];s[2].forEach(function(f){$('l-'+f[0]).textContent=f[5][lang];var hp=$('h-'+f[0]);hp.textContent=f[6][lang];hp.hidden=!f[6][lang];});});
+  $('fotoL').textContent=t('fotoL');$('fotoH').textContent=t('fotoH');$('upL').textContent=t('upload');$('bNoFoto').textContent=t('noFoto');
+  var sel=$('tipo'),cur=sel.value;sel.innerHTML='<option value="">'+x(t('sinTipo'))+'</option>'+TIPOS.map(function(o){return '<option value="'+o[0]+'">'+x(lang==='es'?o[1]:o[2])+'</option>';}).join('');sel.value=cur;
+  OPT.forEach(function(o){$('chip-'+o[0]).textContent=o[1][lang];var l=$('ol-'+o[0]);if(l){l.textContent=o[1][lang];$('h-o-'+o[0]).textContent=o[2][lang];}});
+  paintTheme();
+  try{localStorage.setItem('persona-gen-lang',lang);}catch(e){}
+  update();
+}
+function toggleOpt(k,on,v){
+  var c=$('chip-'+k),o=OPT.filter(function(q){return q[0]===k;})[0];
+  c.setAttribute('aria-pressed',String(on));
+  var ex=$('fd-'+k);
+  if(on&&!ex){
+    var d=document.createElement('div');d.className='fd';d.id='fd-'+k;
+    d.innerHTML='<label for="o-'+k+'" id="ol-'+k+'">'+x(o[1][lang])+'</label><span class="help" id="h-o-'+k+'">'+x(o[2][lang])+'</span><input type="text" id="o-'+k+'" maxlength="80" aria-describedby="h-o-'+k+'">';
+    $('optFields').appendChild(d);
+    var inp=$('o-'+k);inp.value=v||'';inp.addEventListener('input',update);
+    if(v===undefined) inp.focus();
+  } else if(!on&&ex){ex.remove();}
+  update();
+}
+
+/* Tema */
+function sysDark(){return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;}
+function isDark(){return theme?theme==='dark':sysDark();}
+function paintTheme(){
+  if(theme) document.documentElement.setAttribute('data-theme',theme); else document.documentElement.removeAttribute('data-theme');
+  $('bTheme').textContent=isDark()?t('toLight'):t('toDark');
+}
+$('bTheme').addEventListener('click',function(){theme=isDark()?'light':'dark';try{localStorage.setItem('persona-gen-theme',theme);}catch(e){}paintTheme();});
+
+/* SVG */
+var cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+function wrap(text,size,weight,width,italic){
+  ctx.font=(italic?'italic ':'')+weight+' '+size+'px Inter, Arial, sans-serif';
+  var out=[];
+  String(text).split('\n').forEach(function(par){
+    var words=par.split(/\s+/).filter(Boolean),line='';
+    words.forEach(function(w){var tt=line?line+' '+w:w;if(ctx.measureText(tt).width<=width||!line){line=tt;}else{out.push(line);line=w;}});
+    if(line) out.push(line);
+  });
+  return out;
+}
+function textBlock(x0,y0,lns,size,lh,fill,weight,italic,anchor){
+  if(!lns.length) return {svg:'',h:0};
+  var s='<text x="'+x0+'" y="'+(y0+size)+'" font-family="Inter, Arial, sans-serif" font-size="'+size+'" font-weight="'+weight+'"'+(italic?' font-style="italic"':'')+(anchor?' text-anchor="'+anchor+'"':'')+' fill="'+fill+'">';
+  lns.forEach(function(l,i){s+='<tspan x="'+x0+'"'+(i?' dy="'+lh+'"':'')+'>'+x(l)+'</tspan>';});
+  return {svg:s+'</text>',h:size+(lns.length-1)*lh+Math.round(lh-size)};
+}
+function box(name,x0,y0,w,body,isList,a11y){
+  var pad=20,inner=w-pad*2,y=y0+pad,parts='';
+  var lb=textBlock(x0+pad,y,[name],14,20,'#1468D6',600);parts+=lb.svg;y+=lb.h+8;
+  if(a11y){parts+='<g id="A11y"><rect x="'+(x0+w-pad-46)+'" y="'+(y0+pad-1)+'" width="46" height="20" rx="10" fill="#E3EFFF"/><text x="'+(x0+w-pad-23)+'" y="'+(y0+pad+13)+'" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#1468D6">A11y</text></g>';}
+  var bl=[];
+  if(isList){lines(body,5).forEach(function(it){wrap(it,16,400,inner-18).forEach(function(l,i){bl.push((i?'   ':'•  ')+l);});});}
+  else if(body){bl=wrap(body,16,400,inner);}
+  if(!bl.length) bl=['—'];
+  var tb=textBlock(x0+pad,y,bl,16,24,'#19213D',400);parts+=tb.svg;y+=tb.h;
+  var h=y-y0+pad;
+  return {svg:'<g id="'+x(name)+'"><rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" rx="16" fill="#FFFFFF" stroke="#E1E4ED"/>'+parts+'</g>',h:h};
+}
+function L(id){return fld(id)[5][lang];}
+function buildSVG(){
+  var W=1440,SB=380,G=24,out=[],sb=[];
+  var cx=SB/2,cy=150,r=90;
+  if(state.foto){sb.push('<g id="Foto"><image x="'+(cx-r)+'" y="'+(cy-r)+'" width="'+(r*2)+'" height="'+(r*2)+'" href="'+state.foto+'" xlink:href="'+state.foto+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#foto-clip)"/></g>');}
+  else{var ini=(val('nombre')||'P').charAt(0).toUpperCase();sb.push('<g id="Foto"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#E3EFFF"/><text x="'+cx+'" y="'+(cy+26)+'" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="72" font-weight="700" fill="#1468D6">'+x(ini)+'</text></g>');}
+  var y=cy+r+36;
+  var nm=textBlock(40,y,wrap(val('nombre')||t('sv_name'),28,700,SB-80),28,34,'#FFFFFF',700);sb.push('<g id="'+x(L('nombre'))+'">'+nm.svg+'</g>');y+=nm.h+8;
+  var pf=textBlock(40,y,wrap(val('perfil')||t('sv_perfil'),17,400,SB-80),17,24,'#C2C7D6',400);sb.push('<g id="'+x(L('perfil'))+'">'+pf.svg+'</g>');y+=pf.h+28;
+  sb.push('<rect x="40" y="'+y+'" width="'+(SB-80)+'" height="1" fill="#3A4566"/>');y+=28;
+  ['edad','prof','res','tipo','grado'].forEach(function(id){
+    var f=fld(id),v=val(id);
+    if(id==='tipo'&&v){var o=TIPOS.filter(function(q){return q[0]===v;})[0];v=o?(lang==='es'?o[1]:o[2]):v;}
+    var l=textBlock(40,y,[f[5][lang]+(f[3]?'  ·  A11y':'')],13,18,'#C2C7D6',600);
+    var vv=textBlock(40,y+l.h+4,wrap(v||'—',17,500,SB-80),17,24,'#FFFFFF',500);
+    sb.push('<g id="'+x(f[5][lang])+'">'+l.svg+vv.svg+'</g>');y+=l.h+4+vv.h+20;
+  });
+  var sbH=y+20,X0=SB+40,AW=W-X0-40,ty=40;
+  var sl=val('slogan'),q=lang==='es'?['«','»']:['“','”'];
+  var slT=textBlock(X0+32,ty+28,wrap(q[0]+(sl||t('sv_slogan'))+q[1],24,400,AW-64,true),24,34,'#19213D',400,true);
+  var slH=slT.h+56;
+  out.push('<g id="'+x(L('slogan'))+'"><rect x="'+X0+'" y="'+ty+'" width="'+AW+'" height="'+slH+'" rx="16" fill="#E3EFFF"/>'+slT.svg+'</g>');
+  ty+=slH+G;
+  var cA=Math.round((AW-G)*0.55),cB=AW-G-cA,xB=X0+cA+G,ya=ty,yb=ty;
+  ['hist','dol','metas','tareas'].forEach(function(id){var f=fld(id),b=box(f[5][lang],X0,ya,cA,val(id),f[4],f[3]);out.push(b.svg);ya+=b.h+G;});
+  ['disp','ta','cont','con','fam'].forEach(function(id){var f=fld(id),b=box(f[5][lang],xB,yb,cB,val(id),f[4],f[3]);out.push(b.svg);yb+=b.h+G;});
+  var ol=[];OPT.forEach(function(o){var i=$('o-'+o[0]);if(i&&i.value.trim()) ol.push(o[1][lang]+': '+i.value.trim());});
+  if(ol.length){var b=box(t('sv_extra'),xB,yb,cB,ol.join('\n'),1);out.push(b.svg);yb+=b.h+G;}
+  var H=Math.max(sbH,ya+16,yb+16,900),nf=val('nombre')||t('sv_title');
+  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><title>'+x(t('sv_title')+': '+nf)+'</title><defs><clipPath id="foto-clip"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/></clipPath></defs><g id="'+x(t('sv_title')+' '+nf)+'"><rect width="'+W+'" height="'+H+'" rx="24" fill="#F8FAFF"/><g id="'+x(SECS[0][1][lang])+'"><path d="M24 0H'+SB+'V'+H+'H24A24 24 0 0 1 0 '+(H-24)+'V24A24 24 0 0 1 24 0Z" fill="#19213D"/>'+sb.join('')+'</g><g id="'+x(SECS[1][1][lang]+' + '+SECS[2][1][lang])+'">'+out.join('')+'</g></g></svg>';
+}
+var svgNow='';
+function update(){svgNow=buildSVG();$('stage').innerHTML=svgNow;$('code').value=svgNow;save();}
+function save(){try{var d={opt:{}};FIELDS.forEach(function(f){d[f]=$(f).value;});OPT.forEach(function(o){var i=$('o-'+o[0]);if(i) d.opt[o[0]]=i.value;});localStorage.setItem('persona-gen',JSON.stringify(d));if(state.foto){try{localStorage.setItem('persona-gen-foto',state.foto);}catch(e){}}else{localStorage.removeItem('persona-gen-foto');}}catch(e){}}
+function load(d,foto){
+  FIELDS.forEach(function(f){$(f).value=(d&&d[f])||'';});
+  if($('tipo').value===''&&d&&d.tipo){var m=TIPOS.filter(function(q){return q[1]===d.tipo||q[2]===d.tipo;})[0];if(m) $('tipo').value=m[0];}
+  OPT.forEach(function(o){var ex=$('fd-'+o[0]);if(ex) ex.remove();$('chip-'+o[0]).setAttribute('aria-pressed','false');if(d&&d.opt&&o[0] in d.opt) toggleOpt(o[0],true,d.opt[o[0]]);});
+  setFoto(foto||null);
+}
+function setFoto(url){state.foto=url;$('thumb').innerHTML=url?'<img alt="" src="'+url+'">':x((val('nombre')||'P').charAt(0).toUpperCase());update();}
+
+buildForm();
+$('foto').addEventListener('change',function(e){
+  var f=e.target.files&&e.target.files[0];if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){var img=new Image();
+    img.onload=function(){var s=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=360;c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,360,360);setFoto(c.toDataURL('image/jpeg',0.85));$('status').textContent=t('s_img');};
+    img.onerror=function(){$('status').textContent=t('s_imgE');};img.src=rd.result;};
+  rd.readAsDataURL(f);e.target.value='';
+});
+$('bNoFoto').addEventListener('click',function(){setFoto(null);$('status').textContent=t('s_noimg');});
+$('bEj').addEventListener('click',function(){load(PEDRO[lang],null);$('status').textContent=t('s_ex');});
+$('bClear').addEventListener('click',function(){load({},null);$('nombre').focus();$('status').textContent=t('s_clear');});
+FIELDS.forEach(function(f){$(f).addEventListener(f==='tipo'?'change':'input',update);});
+$('nombre').addEventListener('input',function(){if(!state.foto) $('thumb').textContent=(val('nombre')||'P').charAt(0).toUpperCase();});
+$('lang-es').addEventListener('click',function(){lang='es';applyLang();});
+$('lang-en').addEventListener('click',function(){lang='en';applyLang();});
+$('bCopy').addEventListener('click',function(){
+  var done=function(){$('status').textContent=t('s_ok');};
+  var fail=function(){document.querySelector('details').open=true;$('code').focus();$('code').select();$('status').textContent=t('s_fail');};
+  var legacy=function(){try{$('code').select();if(document.execCommand('copy')){done();}else{fail();}}catch(e){fail();}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(svgNow).then(done,legacy);}else{legacy();}
+});
+if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(!theme) paintTheme();});}catch(e){}}
+
+var saved=null,savedFoto=null;
+try{saved=JSON.parse(localStorage.getItem('persona-gen')||'null');savedFoto=localStorage.getItem('persona-gen-foto');lang=localStorage.getItem('persona-gen-lang')||'es';theme=localStorage.getItem('persona-gen-theme');}catch(e){}
+if(lang!=='es'&&lang!=='en') lang='es';
+if(theme!=='light'&&theme!=='dark') theme=null;
+function start(){applyLang();load(saved||PEDRO[lang],saved?savedFoto:null);}
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(start);}else{start();}
+</script>
+
+</body>
+</html>
